@@ -21,4 +21,4 @@ data class SiteResponse(
     val domain: String,
     val displayName: String,
     val createdAt: Long
-    )
+)

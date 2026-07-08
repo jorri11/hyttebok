@@ -1,17 +1,20 @@
 package com.sneisen_tech
 
 import com.sneisen_tech.models.*
-import com.sneisen_tech.utils.generateIdString
+import com.sneisen_tech.utils.*
 import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.http.*
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import kotlinx.datetime.Clock
 import io.ktor.server.request.receive
 import kotlinx.serialization.SerializationException
 import org.jetbrains.exposed.v1.core.*
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 fun Application.configureRouting() {
     routing {
@@ -49,7 +52,40 @@ fun Application.configureRouting() {
          		)
          	}
          		call.respond(HttpStatusCode.Created, response)
-        	}   
+        	}
+        }
+        route("/event") {
+            post {
+            	val body = call.receive<EventRequest>()
+            	
+            	val site = transaction {
+            		Sites.selectAll()
+            		.where{ Sites.id eq body.siteId }
+            		.singleOrNull()
+            	}
+				if(site == null) {
+					call.respond(HttpStatusCode.NotFound, "Site not found") 
+         			return@post
+				}
+            	//what i need from request
+            	val ip = call.request.local.remoteAddress
+            	val userAgent = call.request.headers[HttpHeaders.UserAgent] ?: "Unknown User-Agent"
+				val today = Clock.System.todayIn(TimeZone.UTC).toString()
+            	val salt = "a-string-from-a-env-var"
+            	
+            	val visitor = hashVisitor(ip,userAgent,body.siteId,salt,today)
+            	
+            	transaction {
+            		Events.insert{
+            			it[siteId] = body.siteId
+            			it[path] = body.path
+            			it[referrer] = body.referrer
+            			it[visitorHash] = visitor
+            			it[timestamp] = Clock.System.now().epochSeconds 
+            		}
+            	}
+                call.respond(HttpStatusCode.OK)
+            }
         }
     }
 }
