@@ -6,3 +6,4 @@ ktor:
     modules:
       - com.sneisen_tech.MainKt.configureDatabase
       - com.sneisen_tech.RoutingKt.configureRouting
+      - com.sneisen_tech.MainKt.configureSerialization
