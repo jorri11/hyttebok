@@ -1,0 +1,56 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Gradle wrapper (keep the jar, ignore local overrides)
+gradle-app.setting
+!gradle-wrapper.jar
+
+# Kotlin / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+data/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+.env
+.env.*
+*.local.yaml
+*.local.conf
+
+# Flyway (if you ever use local config overrides)
+flyway.local.conf
+
+# Kotlin compiler daemon / build artifacts
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Test reports
+build/reports/
+build/test-results/

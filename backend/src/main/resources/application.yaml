@@ -1,0 +1,8 @@
+ktor:
+  development: true
+  deployment:
+    port: 8080
+  application:
+    modules:
+      - com.sneisen_tech.MainKt.configureDatabase
+      - com.sneisen_tech.RoutingKt.configureRouting
