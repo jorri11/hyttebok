@@ -15,12 +15,21 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import java.io.File
+import io.ktor.server.plugins.cors.routing.CORS
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpHeaders
 
 fun Application.configureRouting() {
     routing {
         get("/") {
             call.respondText("Hello, World!")
         }
+        get("/js/script.js") {
+    		call.response.header(HttpHeaders.CacheControl, "no-cache")
+    		call.response.header(HttpHeaders.ContentType, ContentType.Application.JavaScript.toString())
+    		call.respondFile(File("src/main/resources/static/script.js"))
+		}
         route("/site") {
          post {
          	val body = call.receive<SiteRequest>()
@@ -55,6 +64,11 @@ fun Application.configureRouting() {
         	}
         }
         route("/event") {
+        	install(CORS) {
+            	anyHost()
+            	allowMethod(HttpMethod.Post)
+            	allowHeader(HttpHeaders.ContentType)
+        	}
             post {
             	val body = call.receive<EventRequest>()
             	
