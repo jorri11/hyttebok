@@ -7,6 +7,13 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
+import io.ktor.server.sessions.*
+import io.ktor.server.auth.*
+import io.ktor.http.*
+import io.ktor.server.response.*
+import io.ktor.util.hex
+import com.sneisen_tech.models.UserSession
+import java.security.SecureRandom
 
 fun main(args: Array<String>) {
     io.ktor.server.netty.EngineMain.main(args);
@@ -26,5 +33,31 @@ fun Application.configureDatabase() {
 fun Application.configureSerialization() {
     install(ContentNegotiation) {
         json()
+    }
+}
+
+fun Application.configureSecurity() {
+    install(Sessions) {
+        cookie<UserSession>("HYTTEBOK_SESSION") {
+            cookie.httpOnly = true
+            cookie.maxAgeInSeconds = 60 * 60 * 24 * 30
+            cookie.secure = true
+            val encryptKey = System.getenv("SESSION_ENCRYPT_KEY") ?: error("SESSION_ENCRYPT_KEY env var not set")
+			val signKey = System.getenv("SESSION_SIGN_KEY") ?: error("SESSION_SIGN_KEY env var not set")
+			transform(
+            SessionTransportTransformerEncrypt(
+                hex(encryptKey),
+                hex(signKey),
+                ivGenerator = { SecureRandom().generateSeed(16) }
+            )
+        )
+        }
+    }
+
+    install(Authentication) {
+        session<UserSession>("auth-session") {
+            validate { session -> session }
+            challenge { call.respond(HttpStatusCode.Unauthorized) }
+        }
     }
 }

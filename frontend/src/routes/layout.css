@@ -1,3 +1,29 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+@theme {
+	--color-bg: #0f1d18;
+	--color-surface: #152a22;
+	--color-border: #223a31;
+	--color-input-border: #2a463c;
+	--color-text: #f3eee0;
+	--color-text-secondary: #92a69c;
+	--color-text-muted: #7e938b;
+	--color-brand: #2f5d50;
+	--color-brand-hover: #3a7264;
+	--color-badge: #20382f;
+	--color-chart-line: #8fb6a6;
+	--color-chart-fill: #7ca294;
+	--color-accent: #f0b35a;
+	--color-success: #2e9d67;
+	--color-warning: #d48a22;
+	--color-error: #d75a5a;
+	--color-info: #4f7da8;
+
+	--font-sans: Inter, sans-serif;
+	--font-display: Manrope, sans-serif;
+
+	--radius-card: 14px;
+	--radius-control: 10px;
+}

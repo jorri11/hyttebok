@@ -29,6 +29,11 @@ dependencies {
     implementation(ktorLibs.server.netty)
     implementation(libs.logback.classic)
 	implementation("io.ktor:ktor-server-cors:3.5.0")
+	implementation(ktorLibs.server.sessions)
+	implementation(ktorLibs.server.auth)
+	implementation("at.favre.lib:bcrypt:0.10.2")
+	implementation(ktorLibs.server.sessions)
+	implementation(ktorLibs.server.auth)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

@@ -12,7 +12,7 @@ fetch("http://localhost:8080/event", {
   headers: {
     "Content-Type": "application/json",
   },
-}).catch(() => {
+}).catch((error) => {
   console.error(
     "Seems like something is wrong with the tracking script from hyttebok",
     error,
