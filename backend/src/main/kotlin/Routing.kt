@@ -112,53 +112,54 @@ fun Application.configureRouting() {
                         }
                         call.respond(HttpStatusCode.Created, response)
                     }
-                }
-                route("/{id}") {
-                    get {
-                        val id = call.parameters["id"] ?: run {
-                            call.respond(HttpStatusCode.BadRequest, "Missing site id")
-                            return@get
-                        }
+                    route("/{id}") {
+                        get {
+                            val id = call.parameters["id"] ?: run {
+                                call.respond(HttpStatusCode.BadRequest, "Missing site id")
+                                return@get
+                            }
 
-                        val site = transaction {
-                            Sites.selectAll().where { Sites.id eq id }.singleOrNull()
-                        }
-                        if (site == null) {
-                            call.respond(HttpStatusCode.NotFound, "Site not found")
-                            return@get
-                        }
+                            val site = transaction {
+                                Sites.selectAll().where { Sites.id eq id }.singleOrNull()
+                            }
+                            if (site == null) {
+                                call.respond(HttpStatusCode.NotFound, "Site not found")
+                                return@get
+                            }
 
-                        val today = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
-                        val last7Days = (0..6).map { today.minus(it, DateTimeUnit.DAY) }.reversed()
+                            val today = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
+                            val last7Days = (0..6).map { today.minus(it, DateTimeUnit.DAY) }.reversed()
 
-                        val sevenDaysAgo = Clock.System.now().epochSeconds - (7 * 24 * 60 * 60)
-                        val dayExpr =
-                            CustomFunction<String>(
-                                "date",
-                                TextColumnType(),
-                                Events.timestamp,
-                                stringLiteral("unixepoch")
+                            val sevenDaysAgo = Clock.System.now().epochSeconds - (7 * 24 * 60 * 60)
+                            val dayExpr =
+                                CustomFunction<String>(
+                                    "date",
+                                    TextColumnType(),
+                                    Events.timestamp,
+                                    stringLiteral("unixepoch")
+                                )
+
+                            val resultsByDay = transaction {
+                                Events
+                                    .select(dayExpr, Events.id.count())
+                                    .where { (Events.siteId eq id) and (Events.timestamp greater sevenDaysAgo) }
+                                    .groupBy(dayExpr)
+                                    .associate { row -> row[dayExpr] to row[Events.id.count()] }
+                            }
+
+                            val visits: List<Long> = last7Days.map { date -> resultsByDay[date.toString()] ?: 0 }
+                            call.respond(
+                                SitesResponse(
+                                    id = site[Sites.id],
+                                    domain = site[Sites.domain],
+                                    displayName = site[Sites.displayName],
+                                    createdAt = site[Sites.createdAt],
+                                    siteVisits = visits
+                                )
                             )
-
-                        val resultsByDay = transaction {
-                            Events
-                                .select(dayExpr, Events.id.count())
-                                .where { (Events.siteId eq id) and (Events.timestamp greater sevenDaysAgo) }
-                                .groupBy(dayExpr)
-                                .associate { row -> row[dayExpr] to row[Events.id.count()] }
                         }
-
-                        val visits: List<Long> = last7Days.map { date -> resultsByDay[date.toString()] ?: 0 }
-                        call.respond(
-                            SitesResponse(
-                                id = site[Sites.id],
-                                domain = site[Sites.domain],
-                                displayName = site[Sites.displayName],
-                                createdAt = site[Sites.createdAt],
-                                siteVisits = visits
-                            )
-                        )
                     }
+
                 }
             }
         }

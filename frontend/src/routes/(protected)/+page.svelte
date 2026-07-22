@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Badge from '$lib/Badge.svelte';
+
 	let { data } = $props();
 </script>
 
@@ -6,7 +8,7 @@
 	<div class="grid grid-cols-[1fr_auto]">
 		<h2 class="col-start-1 text-2xl">Your sites</h2>
 		<a
-			href="/add-site"
+			href="/sites/add"
 			class="row-start-1 row-span-2 self-center col-start-2 bg-brand py-2.5 px-4 rounded-control"
 			>+ Add site</a
 		>
@@ -19,11 +21,7 @@
 			<article
 				class="col-span-full grid grid-cols-subgrid bg-surface border-2 border-border rounded-card px-5 py-4 items-center"
 			>
-				<div
-					class="bg-badge w-10 aspect-square rounded-card flex items-center justify-center shrink-0"
-				>
-					A
-				</div>
+				<Badge letter={site.displayName.charAt(0).toUpperCase()} size={40}></Badge>
 				<div>
 					<span class="text-sm font-semibold">{site.domain}</span>
 					<h3 class="text-xs text-text-secondary">{site.displayName}</h3>

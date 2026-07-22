@@ -1,4 +1,5 @@
 import { goto } from '$app/navigation';
+import type { Site } from '$lib/types/sites.js';
 
 export const load = async ({ fetch }) => {
 	fetch('http://localhost:8080/app/is-logged-in', {
@@ -16,7 +17,7 @@ export const load = async ({ fetch }) => {
 			credentials: 'include'
 		});
 		let json = await res.json();
-		return { sites: json };
+		return { sites: json as Site[] };
 	} catch (error) {}
 
 	return {};
