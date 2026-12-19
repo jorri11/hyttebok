@@ -1,0 +1,8 @@
+**/node_modules
+**/.gradle
+**/build
+**/.svelte-kit
+**/data
+**/.env
+**/.DS_Store
+.git
