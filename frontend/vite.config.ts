@@ -4,6 +4,13 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	server: {
+		proxy: {
+			'/app': 'http://localhost:8080',
+			'/event': 'http://localhost:8080',
+			'/js': 'http://localhost:8080'
+		}
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({
@@ -13,7 +20,9 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
 				experimental: { async: true }
 			},
-			adapter: adapter(),
+			adapter: adapter({
+				fallback: 'index.html'
+			}),
 			experimental: {
 				remoteFunctions: true,
 				explicitEnvironmentVariables: true,

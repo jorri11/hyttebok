@@ -1,8 +1,9 @@
 const siteId = document.currentScript.getAttribute("data-site-id");
 const path = document.location.pathname;
 const referrer = document.referrer;
+const origin = new URL(document.currentScript.src).origin;
 
-fetch("http://localhost:8080/event", {
+fetch(`${origin}/event`, {
   method: "POST",
   body: JSON.stringify({
     siteId,

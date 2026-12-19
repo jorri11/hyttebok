@@ -1,5 +1,5 @@
 ktor:
-  development: true
+  development: $KTOR_DEV:false
   deployment:
     port: 8080
   application:

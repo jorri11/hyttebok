@@ -4,7 +4,7 @@
 	let password = $state('');
 	function logIn(e: Event) {
 		e.preventDefault();
-		fetch('http://localhost:8080/app/login', {
+		fetch('/app/login', {
 			method: 'POST',
 			body: JSON.stringify({
 				password

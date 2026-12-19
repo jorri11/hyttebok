@@ -4,7 +4,7 @@ import { error } from '@sveltejs/kit';
 export const load = async ({ params, fetch }) => {
 	async function getSite(id: String): Promise<Site> {
 		try {
-			let res = await fetch(`http://localhost:8080/app/site/${id}`, {
+			let res = await fetch(`/app/site/${id}`, {
 				credentials: 'include'
 			});
 			if (!res.ok) {

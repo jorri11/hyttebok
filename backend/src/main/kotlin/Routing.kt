@@ -24,29 +24,21 @@ import io.ktor.server.auth.*
 import at.favre.lib.crypto.bcrypt.BCrypt
 import kotlinx.datetime.*
 import java.security.MessageDigest
-
+import io.ktor.server.http.content.*
+	
 fun Application.configureRouting() {
+	val script = Application::class.java.classLoader.getResource("static/script.js")!!.readText();
     routing {
-        get("/") {
-            call.respondText("Hello, World!")
-        }
+		singlePageApplication {
+			filesPath = System.getenv("FRONTEND_DIR") ?: "../frontend/build"; 
+			defaultPage = "index.html"
+		}
         get("/js/script.js") {
-            call.response.header(HttpHeaders.CacheControl, "no-cache")
-            call.response.header(HttpHeaders.ContentType, ContentType.Application.JavaScript.toString())
-            call.respondFile(File("src/main/resources/static/script.js"))
+            call.response.header(HttpHeaders.CacheControl, "no-cache");
+            call.respondText(script, ContentType.Application.JavaScript);
         }
 
         route("/app") {
-            install(CORS) {
-                allowHost("localhost:5173", schemes = listOf("http"))
-                allowHost("hyttebok.sneisen.tech", schemes = listOf("https"))
-                // add your production frontend origin too, e.g.:
-                // allowHost("yourdomain.com", schemes = listOf("https"))
-                allowMethod(HttpMethod.Post)
-                allowMethod(HttpMethod.Get)
-                allowHeader(HttpHeaders.ContentType)
-                allowCredentials = true // needed for session cookies
-            }
             post("/login") {
                 println("Logging in")
                 val body = call.receive<LoginRequest>()

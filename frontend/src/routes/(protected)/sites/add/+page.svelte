@@ -6,7 +6,7 @@
 	async function onSubmit(e: Event) {
 		e.preventDefault();
 		try {
-			let res = await fetch('http://localhost:8080/app/site', {
+			let res = await fetch('/app/site', {
 				method: 'POST',
 				credentials: 'include',
 				headers: {

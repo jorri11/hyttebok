@@ -2,7 +2,7 @@ import { goto } from '$app/navigation';
 import type { Site } from '$lib/types/sites.js';
 
 export const load = async ({ fetch }) => {
-	fetch('http://localhost:8080/app/is-logged-in', {
+	fetch('/app/is-logged-in', {
 		method: 'GET',
 		credentials: 'include'
 	}).then((response) => {
@@ -12,11 +12,11 @@ export const load = async ({ fetch }) => {
 		return;
 	});
 	try {
-		let res = await fetch('http://localhost:8080/app/site', {
+		const res = await fetch('/app/site', {
 			method: 'GET',
 			credentials: 'include'
 		});
-		let json = await res.json();
+		const json = await res.json();
 		return { sites: json as Site[] };
 	} catch (error) {}
 
