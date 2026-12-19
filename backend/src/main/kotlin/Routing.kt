@@ -1,5 +1,4 @@
 package com.sneisen_tech
-
 import com.sneisen_tech.models.*
 import com.sneisen_tech.utils.*
 import io.ktor.server.application.*
@@ -25,9 +24,11 @@ import at.favre.lib.crypto.bcrypt.BCrypt
 import kotlinx.datetime.*
 import java.security.MessageDigest
 import io.ktor.server.http.content.*
+import io.ktor.server.plugins.origin
 	
 fun Application.configureRouting() {
 	val script = Application::class.java.classLoader.getResource("static/script.js")!!.readText();
+	val hashSalt = System.getenv("HASH_SALT") ?: error("HASH_SALT env var not set")
     routing {
 		singlePageApplication {
 			filesPath = System.getenv("FRONTEND_DIR") ?: "../frontend/build"; 
@@ -174,12 +175,11 @@ fun Application.configureRouting() {
                     return@post
                 }
                 //what i need from request
-                val ip = call.request.local.remoteAddress
+                val ip = call.request.origin.remoteHost
                 val userAgent = call.request.headers[HttpHeaders.UserAgent] ?: "Unknown User-Agent"
                 val today = Clock.System.todayIn(TimeZone.UTC).toString()
-                val salt = "a-string-from-a-env-var"
 
-                val visitor = hashVisitor(ip, userAgent, body.siteId, salt, today)
+                val visitor = hashVisitor(ip, userAgent, body.siteId, hashSalt, today)
 
                 transaction {
                     Events.insert {

@@ -6,6 +6,7 @@ import org.flywaydb.core.Flyway
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.plugins.forwardedheaders.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.sessions.*
 import io.ktor.server.auth.*
@@ -33,6 +34,14 @@ fun Application.configureDatabase() {
 fun Application.configureSerialization() {
     install(ContentNegotiation) {
         json()
+    }
+}
+
+// Behind Coolify's reverse proxy every request comes from the proxy's IP.
+// The proxy appends the real client IP as the last X-Forwarded-For entry; earlier entries can be spoofed by the client.
+fun Application.configureForwardedHeaders() {
+    install(XForwardedHeaders) {
+        useLastProxy()
     }
 }
 
